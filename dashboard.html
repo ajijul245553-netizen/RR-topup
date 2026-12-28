@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="bn">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>FFX Admin Dashboard</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f1f5f9;color:#172033;font-family:Arial,sans-serif}
+header{background:#101b32;color:#fff;padding:20px 5%;display:flex;justify-content:space-between;align-items:center;gap:12px}
+header h1{font-size:20px;margin:0}.wrap{max-width:1000px;margin:28px auto;padding:0 16px}
+.welcome{background:linear-gradient(120deg,#1d4ed8,#3b82f6);color:#fff;padding:25px;border-radius:18px;margin-bottom:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px}
+.card{background:#fff;border:1px solid #e2e8f0;border-radius:16px;padding:20px;box-shadow:0 5px 20px #0f172a0a}
+.card small{color:#64748b}.num{font-size:27px;font-weight:bold;margin-top:10px}
+.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:20px}
+a,button{display:inline-block;text-decoration:none;border:0;border-radius:10px;padding:13px 17px;background:#2563eb;color:#fff;font-weight:bold;cursor:pointer}
+.secondary{background:#e2e8f0;color:#172033}#status{font-size:13px;margin-top:12px;color:#64748b}
+@media(max-width:500px){header{align-items:flex-start;flex-direction:column}}
+</style></head>
+<body>
+<header><h1>AJIJUL FFX · Admin</h1><button class="secondary" id="logout">লগআউট</button></header>
+<main class="wrap">
+<section class="welcome"><h2>স্বাগতম, Admin!</h2><p>আপনার ওয়েবসাইটের অ্যাডমিন ড্যাশবোর্ড</p></section>
+<section class="grid">
+<div class="card"><small>FF Like Packages</small><div class="num" id="packages">—</div></div>
+<div class="card"><small>Website Banners</small><div class="num" id="banners">—</div></div>
+<div class="card"><small>Quick Links</small><div class="num" id="quick">—</div></div>
+</section>
+<section class="card" style="margin-top:18px">
+<h3>অ্যাডমিন কাজ</h3><p>ওয়েবসাইটের লোগো, FF Like ছবি, প্যাকেজের দাম, ব্যানার এবং Telegram/YouTube লিংক পরিবর্তন করতে Settings খুলুন।</p>
+<div class="actions"><a href="/settings.html">Settings / Site Editor খুলুন</a><a class="secondary" href="/">মূল ওয়েবসাইট দেখুন</a></div>
+<div id="status">ডেটা লোড হচ্ছে...</div>
+</section></main>
+<script>
+const KEY='ffx_admin_token';
+function getToken(){try{const x=JSON.parse(localStorage.getItem(KEY)||'null');if(x&&x.e>Date.now())return x.t}catch(e){}return null}
+const token=getToken();
+if(!token){location.replace('/login.html')}
+else{
+ fetch('/api/admin/config',{headers:{Authorization:'Bearer '+token}})
+ .then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error||'সেশন শেষ');return j})
+ .then(c=>{
+  document.getElementById('packages').textContent=c.packages?.length??0;
+  document.getElementById('banners').textContent=c.banners?.length??0;
+  document.getElementById('quick').textContent=c.quick?.length??0;
+  document.getElementById('status').textContent='সার্ভারের সঙ্গে সংযোগ সফল। Storage: '+(c.storage?.mode||'unknown')+(c.storage?.ok?' · Ready':' · Check required');
+ })
+ .catch(e=>{document.getElementById('status').textContent=e.message;localStorage.removeItem(KEY);setTimeout(()=>location.replace('/login.html'),1200)});
+}
+document.getElementById('logout').onclick=()=>{localStorage.removeItem(KEY);location.href='/login.html'};
+</script></body></html>
